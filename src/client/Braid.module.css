@@ -1,0 +1,65 @@
+/* Braid (辫子): a verlet rope hanging from the top-right of the viewport.
+ *
+ * The anchor div is a zero-size lifecycle placeholder inside the composer
+ * dock. The visible braid is a fixed SVG overlay ported to document.body.
+ *
+ * Every color resolves through a --dsw-alias-* token (no literal colors). */
+
+.anchor {
+  /* Zero-size: the dock entry only needs to exist for slot lifecycle. The
+   * visible braid is the fixed overlay below. */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: visible;
+}
+
+/* The braid cord: a thick stroke that tapers via stroke-width animation
+ * when whipped. Color is the brand primary so it reads as part of the UI. */
+.braid {
+  stroke: var(--dsw-alias-brand-primary, #3964fe);
+  stroke-width: 5;
+  opacity: 0.85;
+  transition: stroke-width 0.15s ease, opacity 0.15s ease;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+.overlay[data-whipped] .braid {
+  stroke-width: 7;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--dsw-alias-brand-primary, #3964fe));
+}
+
+/* The grabbable tip circle: the only element with pointer events. */
+.tip {
+  fill: var(--dsw-alias-brand-primary, #3964fe);
+  stroke: var(--dsw-alias-bg-layer-1, #ffffff);
+  stroke-width: 2;
+  pointer-events: auto;
+  cursor: grab;
+  transition: r 0.15s ease, fill 0.15s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.tip:active {
+  cursor: grabbing;
+  r: 14;
+}
+
+.overlay[data-whipped] .tip {
+  fill: var(--dsw-alias-accent-warm, #f59e0b);
+  r: 16;
+}
+
+.tip:hover {
+  r: 13;
+}

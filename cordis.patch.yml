@@ -1,0 +1,5 @@
+# Insert dsh-spur: a braided whip (辫子) hanging in the chat-flow.
+# Grab the tip, swing, and a "go work!" message is sent to the agent.
+- insert:
+    - id: dsh-spur
+      name: '@dsh-external/dsh-spur'

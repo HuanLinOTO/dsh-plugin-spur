@@ -1,79 +1,79 @@
 # dsh-spur
 
-A braided whip (辫子) hanging in the DSH chat-flow. Grab the tip and swing — if the swing is fast enough, a `go work!` message is sent to the agent.
+> 小鲸鱼不听话？抽就完了。
 
-## What it does
+一根悬挂在 DSH 聊天流中的辫子（皮鞭）。抓住辫梢甩动——速度足够快时，向 agent 发送一条 `go work!` 消息，鞭策它去干活。
 
-- Renders a verlet-physics braided cord (辫子) as a `position: fixed` SVG overlay, anchored at the top-right of the viewport and hanging into the chat area.
-- The tip circle is grabbable (`pointer-events: auto` on an otherwise click-through overlay).
-- On mouse-down, the tip is pinned to the cursor; mouse-move tracks velocity (exponential moving average); mouse-up releases the tip with the last velocity.
-- If the release speed exceeds the threshold (2.0 px/ms), the plugin:
-  1. Saves the current input draft.
-  2. Sets the draft to `go work!`.
-  3. Calls `inputActions.submit()` (sends the user message).
-  4. Restores the saved draft once the submit transaction completes (phase returns to `plain`).
-- The braid continues to swing with damped oscillation after release.
+## 功能
 
-## Architecture
+- Verlet 物理引擎渲染的辫子，作为 `position: fixed` 的 SVG 叠层，锚定在视口右上角，垂入聊天区域。
+- 辫梢圆点是唯一可抓取的元素（在整体 `pointer-events: none` 的叠层上设为 `pointer-events: auto`）。
+- 鼠标按下 → 辫梢锁定到光标；鼠标移动 → 跟踪速度（指数移动平均）；鼠标释放 → 带末速度释放。
+- 释放速度超过阈值（2.0 px/ms）时：
+  1. 保存当前输入草稿。
+  2. `inputActions.setDraft('go work!')`
+  3. `inputActions.submit()`
+  4. 提交事务完成后（phase 回到 `plain`）恢复原草稿。
+- 释放后辫子继续摆动，阻尼振荡直至静止。
 
-Single bundle, dual entry (host `.` + browser `./client` + invariant `./invariant`), modeled after `yet-another-subagent`.
+## 架构
 
-- **Host half** (`src/index.ts`): empty `apply` — client-only plugin.
-- **Client half** (`src/client/index.ts`): one `conversation.composer.dock` list-slot registration (id `dsh-spur`, order 50). The dock is the band under the composer card; the braid itself is a fixed SVG overlay ported to `document.body`.
-- **Physics** (`src/client/physics.ts`): verlet-integration rope with distance constraints. Separated from the React component for unit testability.
+单 bundle 双入口（host `.` + 浏览器 `./client` + invariant `./invariant`），仿照 `yet-another-subagent`。
 
-### Slot choice
+- **宿主半边**（`src/index.ts`）：空 `apply`——纯客户端插件。
+- **浏览器半边**（`src/client/index.ts`）：注册 `conversation.composer.dock` list slot（id `dsh-spur`，order 50）。dock 是编辑器卡片下方的条带；辫子本身是 `position: fixed` 的 SVG 叠层，通过 `createPortal` 挂载到 `document.body`。
+- **物理引擎**（`src/client/physics.ts`）：Verlet 积分绳索 + 距离约束。与 React 组件分离，便于单元测试。
 
-`conversation.composer.dock` (list, session scope) — the band under the composer card, owned by `ui-conversation`. Session-scoped means the braid only renders while a session is active (hero mode naturally hides it). The dock entry receives `InputZone` (owner) + `SessionStandardProps` (`useInput`, `inputActions`) from the framework.
+### Slot 选择
 
-### Message sending
+`conversation.composer.dock`（list，session 作用域）——编辑器卡片下方的条带，由 `ui-conversation` 拥有。session 作用域意味着辫子仅在 session 活跃时渲染（hero 模式自然隐藏）。dock 条目从框架接收 `InputZone`（owner）+ `SessionStandardProps`（`useInput`、`inputActions`）。
 
-The plugin uses the session's input machine to send the message — the same path the InputBar uses:
+### 消息发送
+
+插件使用 session 的输入机来发送消息——与 InputBar 相同的路径：
 
 ```ts
 inputActions.setDraft('go work!')
 inputActions.submit()
 ```
 
-The current draft is saved before overwriting and restored after the submit transaction completes (phase returns to `plain`), so the user's in-progress text is preserved.
+覆盖前先保存当前草稿，提交事务完成后恢复，确保用户的在途文本不被破坏。
 
-## Develop
+## 开发
 
 ```sh
-pnpm install          # dev deps
-pnpm run typecheck    # tsc --noEmit (resolves DSH src through ../dsh)
-pnpm test             # vitest run (physics unit tests)
+pnpm install          # 安装开发依赖
+pnpm run typecheck    # tsc --noEmit（通过 ../dsh 解析 DSH 源码）
+pnpm test             # vitest run（物理引擎单元测试）
 pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
 ```
 
-### Typechecking against a DSH checkout
+### 基于 DSH checkout 类型检查
 
-`tsconfig.json` extends `../dsh/tsconfig.base.client.json` and inherits its `paths` mappings to the sibling DSH checkout's `packages/*/*/src`. Run typecheck from a sibling layout where `../dsh` is the DSH checkout root.
+`tsconfig.json` 继承 `../dsh/tsconfig.base.client.json`，继承其 `paths` 映射到同级 DSH checkout 的 `packages/*/*/src`。需在 `../dsh` 是 DSH checkout 根目录的同级布局下运行 typecheck。
 
-### Consumption-side build (git install)
+### 预构建 lib/
 
-`tsdown.prepare.config.ts` is self-contained: no sibling checkout resolution, no typecheck (type gates belong to dev/CI). `pnpm install` from a git URL runs `prepare` and emits `lib/`.
+`lib/` 随仓库提交（与 `dsh-web-ui-notify` / `dsh-activity-plugin` 相同模式），git 安装时无需 `prepare` 脚本。开发时改动源码后跑 `pnpm run build`（或 `pnpm run bundle:client`）重建 `lib/`，再提交。
 
-## Install
+## 安装
 
 ```sh
-dsh plugin --profile web add link:./dsh-spur
-# or
 dsh plugin --profile web add github:dsh-external/dsh-spur
 ```
 
-## Configuration
+## 配置
 
-No configuration. The braid is always present while a session is active.
+无配置。session 活跃时辫子始终存在。
 
-## Known limitations
+## 已知限制
 
-- **No idle sway animation.** The braid hangs straight when not interacted with. A gentle idle sway could be added with a periodic sinusoidal force on the anchor.
-- **Anchor position is screen-fixed (top-right).** A future enhancement could attach the braid to the composer's right edge, tracking its position on scroll/resize.
-- **Whip threshold is hardcoded.** The speed threshold (2.0 px/ms) is not configurable. Making it a `Config` field would allow tuning per deployment.
+- **无空闲摆动动画。** 未交互时辫子垂直悬挂。可通过在锚点上施加周期性正弦力来添加空闲摆动。
+- **锚点位置固定在屏幕（右上角）。** 未来可将辫子附着到编辑器右边缘，随滚动/resize 跟踪位置。
+- **甩动阈值硬编码。** 速度阈值（2.0 px/ms）不可配置。改为 `Config` 字段可按部署调优。
 
-## Design references
+## 设计参考
 
-- Plugin development guide: `plugin-development-guide.md`
-- DSH Native UI slot reference: `DSH-Native-UI.md`
-- Verlet rope physics: standard game-physics technique (see e.g. Thomas Jakobsen, "Advanced Character Physics")
+- 插件开发规范：`plugin-development-guide.md`
+- DSH Native UI slot 速查：`DSH-Native-UI.md`
+- Verlet 绳索物理：标准游戏物理技术（参见 Thomas Jakobsen《Advanced Character Physics》）

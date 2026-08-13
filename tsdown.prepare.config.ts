@@ -11,13 +11,13 @@ import { defineConfig, type UserConfig } from 'tsdown'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, resolve as resolvePath } from 'node:path'
 
-const ID = '@dsh-external/dsh-spur'
+const ID = '@huanlin/dsh-plugin-spur'
 
 const CLIENT_EXTERNALS = [
   'react',
   'react-dom',
   'react/jsx-runtime',
-  'cordis',
+  '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-runtime',
   '@deepseek-ai/dsh-client-runtime/client',
   '@deepseek-ai/dsh-client-locale',

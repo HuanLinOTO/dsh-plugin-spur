@@ -7,10 +7,10 @@
  * swinging it sends a "go work!" user message to the agent through the
  * session's input machine (`inputActions.setDraft` + `submit`).
  *
- * @module @dsh-external/dsh-spur
+ * @module @huanlin/dsh-plugin-spur
  */
 
-import type { Context } from 'cordis'
+import type { Context } from '@deepseek-ai/cordis'
 
 export const name = 'dsh-spur'
 export const inject: string[] = []

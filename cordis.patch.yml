@@ -2,4 +2,4 @@
 # Grab the tip, swing, and a "go work!" message is sent to the agent.
 - insert:
     - id: dsh-spur
-      name: '@dsh-external/dsh-spur'
+      name: '@huanlin/dsh-plugin-spur'

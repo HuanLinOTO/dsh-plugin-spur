@@ -19,7 +19,7 @@
  *
  * The draft save/restore avoids clobbering the user's in-progress text.
  *
- * @module @dsh-external/dsh-spur/client/Braid
+ * @module @huanlin/dsh-plugin-spur/client/Braid
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'

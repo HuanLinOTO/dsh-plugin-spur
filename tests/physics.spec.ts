@@ -1,7 +1,7 @@
 /**
  * Unit tests for the verlet rope physics.
  *
- * @module @dsh-external/dsh-spur/tests/physics.spec
+ * @module @huanlin/dsh-plugin-spur/tests/physics.spec
  */
 import { describe, expect, it } from 'vitest'
 import { Rope, type RopeConfig } from '../src/client/physics.ts'

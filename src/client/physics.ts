@@ -17,7 +17,7 @@
  * Separated from the React component so the physics is unit-testable
  * without a DOM.
  *
- * @module @dsh-external/dsh-spur/client/physics
+ * @module @huanlin/dsh-plugin-spur/client/physics
  */
 
 /** One verlet point: current position + previous-frame position. */

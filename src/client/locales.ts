@@ -1,7 +1,7 @@
 /**
  * Locale dictionaries for dsh-spur.
  *
- * @module @dsh-external/dsh-spur/client/locales
+ * @module @huanlin/dsh-plugin-spur/client/locales
  */
 
 /** All copy keys for the dsh-spur namespace. */

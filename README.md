@@ -59,7 +59,7 @@ pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/cli
 ## 安装
 
 ```sh
-dsh plugin --profile web add github:dsh-external/dsh-spur
+dsh plugin --profile web add github:huanlinoto/dsh-plugin-spur
 ```
 
 ## 配置

@@ -10,7 +10,7 @@
  *     card; the braid itself is a `position: fixed` SVG overlay that hangs
  *     into the chat area from a screen-fixed anchor at the top-right.
  *
- * @module @dsh-external/dsh-spur/client
+ * @module @huanlin/dsh-plugin-spur/client
  */
 
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'

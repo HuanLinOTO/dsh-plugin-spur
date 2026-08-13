@@ -7,9 +7,9 @@
  *                            `window.__ModuleLoader__.load({id, factory})`
  *                            so the client module loader can compose it)
  *
- * The browser bundle externals React and the DSH platform modules (cordis,
- * @deepseek-ai/dsh-client-*) — the loader's module table provides them at
- * runtime.
+ * The browser bundle externals React and the DSH platform modules
+ * (@deepseek-ai/cordis, @deepseek-ai/dsh-client-*) — the loader's module
+ * table provides them at runtime.
  *
  * CSS Modules: each `.module.css` import is inlined as a hashed class map
  * + a `<style data-plugin>` tag injected at factory execution.
@@ -18,14 +18,14 @@ import { defineConfig, type UserConfig } from 'tsdown'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, resolve as resolvePath } from 'node:path'
 
-const ID = '@dsh-external/dsh-spur'
+const ID = '@huanlin/dsh-plugin-spur'
 
 /** DSH platform modules that stay external in the browser bundle. */
 const CLIENT_EXTERNALS = [
   'react',
   'react-dom',
   'react/jsx-runtime',
-  'cordis',
+  '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-runtime',
   '@deepseek-ai/dsh-client-runtime/client',
   '@deepseek-ai/dsh-client-locale',
@@ -98,6 +98,17 @@ const cssModulesPlugin = {
   },
 }
 
+/** DSH platform modules that stay external in the host bundles (peer deps). */
+const HOST_EXTERNALS = [
+  '@deepseek-ai/cordis',
+  '@deepseek-ai/dsh-client-locale',
+  '@deepseek-ai/dsh-client-runtime',
+  '@deepseek-ai/dsh-client-ui-conversation',
+  '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-slots',
+  '@deepseek-ai/dsh-invariants',
+]
+
 const libConfig: UserConfig = {
   name: ID,
   entry: { index: 'src/index.ts', invariant: 'src/invariant.ts' },
@@ -107,6 +118,7 @@ const libConfig: UserConfig = {
   target: 'es2024',
   dts: false,
   clean: true,
+  external: HOST_EXTERNALS,
 }
 
 const clientBundleConfig: UserConfig = {

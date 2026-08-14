@@ -2,6 +2,8 @@
 
 # dsh-spur
 
+[![npm version](https://img.shields.io/npm/v/@huanlin/dsh-plugin-spur)](https://www.npmjs.com/package/@huanlin/dsh-plugin-spur)
+
 > 小鲸鱼不听话？抽就完了。
 
 一根悬挂在 DSH 聊天流中的辫子（皮鞭）。抓住辫梢甩动——速度足够快时，向 agent 发送一条 `go work!` 消息，鞭策它去干活。
@@ -61,7 +63,8 @@ pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/cli
 ## 安装
 
 ```sh
-dsh plugin --profile web add github:huanlinoto/dsh-plugin-spur
+# 从 npm 安装（推荐）：
+dsh plugin --profile web add @huanlin/dsh-plugin-spur
 ```
 
 ## 配置

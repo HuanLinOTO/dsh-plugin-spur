@@ -1,3 +1,5 @@
+本项目已被dshfind.com收录
+
 # dsh-spur
 
 > 小鲸鱼不听话？抽就完了。

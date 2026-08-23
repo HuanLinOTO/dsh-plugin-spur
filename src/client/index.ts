@@ -20,6 +20,7 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 // + SessionStandardProps (useInput, inputActions).
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { Braid } from './Braid.tsx'
+import { dicts } from './dictionaries.ts'
 import { en, NS, zh, type SpurKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
@@ -38,6 +39,13 @@ export const inject = ['slots', 'locale']
  */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-spur: dictionaries')
+
+  const betterLocale = ctx.get('betterLocale') as
+    | { register(ns: string, dicts: Record<string, Record<string, string>>): () => void }
+    | undefined
+  if (betterLocale) {
+    ctx.effect(() => betterLocale.register(NS, dicts), 'dsh-spur: better-locale override dicts')
+  }
 
   // The braid hangs from a screen-fixed anchor (top-right of the viewport)
   // and is always visible while a session is active (the dock is session-

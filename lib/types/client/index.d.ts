@@ -12,7 +12,7 @@
  *
  * @module @huanlin/dsh-plugin-spur/client
  */
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client';
+import type { Context } from '@deepseek-ai/cordis';
 import { type SpurKey } from './locales.ts';
 declare module '@deepseek-ai/dsh-client-ui-slots' {
     interface LocaleNamespaceMap {
@@ -26,4 +26,4 @@ export declare const inject: string[];
  * Client plugin body: register the braid in the composer dock.
  * @param ctx - client root context.
  */
-export declare function apply(ctx: ClientContext): void;
+export declare function apply(ctx: Context): void;

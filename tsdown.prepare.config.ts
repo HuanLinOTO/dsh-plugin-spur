@@ -1,8 +1,8 @@
 /**
  * Consumption-side tsdown config: runs at `pnpm install` time via the
  * `prepare` script. Self-contained: no sibling checkout resolution, no
- * typecheck (type gates belong to dev/CI). Emits three bundles from
- * src/ into lib/.
+ * typecheck (type gates belong to dev/CI). Emits two bundles from src/
+ * into lib/.
  *
  * The client entry includes the same CSS-modules-inline plugin as the
  * dev config so `.module.css` imports resolve to class maps at runtime.
@@ -86,7 +86,7 @@ const cssModulesPlugin = {
 
 const libConfig: UserConfig = {
   name: ID,
-  entry: ['src/index.ts', 'src/invariant.ts'],
+  entry: ['src/index.ts'],
   outDir: 'lib',
   format: ['esm'],
   platform: 'node',

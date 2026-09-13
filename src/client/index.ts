@@ -13,9 +13,11 @@
  * @module @huanlin/dsh-plugin-spur/client
  */
 
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context } from '@deepseek-ai/cordis'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+// Type-only: pulls the renderer's SlotRegistry Context merge (ctx.slots).
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the shell's SlotMap merge (conversation.composer.dock)
 // + SessionStandardProps (useInput, inputActions).
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
@@ -37,7 +39,7 @@ export const inject = ['slots', 'locale']
  * Client plugin body: register the braid in the composer dock.
  * @param ctx - client root context.
  */
-export function apply(ctx: ClientContext): void {
+export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-spur: dictionaries')
 
   ctx.effect(() => {

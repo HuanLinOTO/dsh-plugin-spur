@@ -1,8 +1,8 @@
 /**
  * Consumption-side tsdown config: runs at `pnpm install` time via the
  * `prepare` script. Self-contained: no sibling checkout resolution, no
- * typecheck (type gates belong to dev/CI). Emits three bundles from
- * src/ into lib/.
+ * typecheck (type gates belong to dev/CI). Emits two bundles from src/
+ * into lib/.
  *
  * The client entry includes the same CSS-modules-inline plugin as the
  * dev config so `.module.css` imports resolve to class maps at runtime.
@@ -18,14 +18,13 @@ const CLIENT_EXTERNALS = [
   'react-dom',
   'react/jsx-runtime',
   '@deepseek-ai/cordis',
-  '@deepseek-ai/dsh-client-runtime',
-  '@deepseek-ai/dsh-client-runtime/client',
   '@deepseek-ai/dsh-client-locale',
   '@deepseek-ai/dsh-client-locale/client',
   '@deepseek-ai/dsh-client-ui-slots',
   '@deepseek-ai/dsh-client-ui-primitives',
   '@deepseek-ai/dsh-client-ui-conversation',
   '@deepseek-ai/dsh-client-ui-conversation/client',
+  '@deepseek-ai/dsh-client-ui-renderer/client',
 ]
 
 const CSS_VIRTUAL_PREFIX = '\0dsh-css:'
@@ -87,7 +86,7 @@ const cssModulesPlugin = {
 
 const libConfig: UserConfig = {
   name: ID,
-  entry: ['src/index.ts', 'src/invariant.ts'],
+  entry: ['src/index.ts'],
   outDir: 'lib',
   format: ['esm'],
   platform: 'node',

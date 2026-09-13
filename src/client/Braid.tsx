@@ -18,6 +18,8 @@
  *       4. On phase returning to 'plain', restore the saved draft.
  *
  * The draft save/restore avoids clobbering the user's in-progress text.
+ * Draft and phase are read through the `useInput` standard selector hook;
+ * `inputActions` rides the session standard props share.
  *
  * @module @huanlin/dsh-plugin-spur/client/Braid
  */
@@ -31,7 +33,12 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { Rope, type RopeConfig } from './physics.ts'
 import css from './Braid.module.css'
 
-/** Full props: dock runtime share (InputZone owner + session kit) + locale seat. */
+/**
+ * Full props: dock runtime share + locale seat. Since v0.1.2-rc.1 the
+ * `conversation.composer.dock` slot has no owner (`InputZone` owner props
+ * remain only on `conversation.input.dock`); `useInput` and `inputActions`
+ * arrive through the session-scope standard props share instead.
+ */
 type BraidProps = PropsRuntime<'conversation.composer.dock'> & PropsLocale<'dsh-spur'>
 
 /** Rope tuning: 10 segments × 16px = 160px hanging length. */
@@ -67,7 +74,7 @@ const WHIP_FLASH_MS = 800
  * @param props - dock runtime share + locale seat.
  * @returns the braid anchor + fixed SVG overlay (ported to document.body).
  */
-export function Braid({ input, inputActions, useInput, t }: BraidProps) {
+export function Braid({ useInput, inputActions, t }: BraidProps) {
   const pathRef = useRef<SVGPathElement | null>(null)
   const tipRef = useRef<SVGCircleElement | null>(null)
   const ropeRef = useRef<Rope | null>(null)
@@ -80,6 +87,7 @@ export function Braid({ input, inputActions, useInput, t }: BraidProps) {
   const [mounted, setMounted] = useState(false)
 
   const phase = useInput(s => s.phase)
+  const draft = useInput(s => s.draft)
 
   // Restore saved draft after the submit transaction completes (phase
   // returns to 'plain' after passing through 'adjudicating' → 'submitting').
@@ -197,7 +205,7 @@ export function Braid({ input, inputActions, useInput, t }: BraidProps) {
       if (speed > WHIP_SPEED_THRESHOLD) {
         // Whip! Send "go work!" to the agent.
         if (phase === 'plain') {
-          savedDraftRef.current = input.draft
+          savedDraftRef.current = draft
           inputActions.setDraft(WHIP_MESSAGE)
           inputActions.submit()
           setRestoring(true)
@@ -213,7 +221,7 @@ export function Braid({ input, inputActions, useInput, t }: BraidProps) {
       window.removeEventListener('mousemove', onMouseMove)
       window.removeEventListener('mouseup', onMouseUp)
     }
-  }, [phase, input, inputActions])
+  }, [phase, draft, inputActions])
 
   const onTipMouseDown = useCallback((e: ReactMouseEvent): void => {
     e.preventDefault()

@@ -24,7 +24,7 @@
 
 ## 架构
 
-单 bundle 双入口（host `.` + 浏览器 `./client` + invariant `./invariant`），仿照 `yet-another-subagent`。
+单 bundle 双入口（host `.` + 浏览器 `./client`），仿照 `yet-another-subagent`。不发布 `./invariant` 子路径：唯一贡献是 `conversation.composer.dock` slot 注册，属注册表托管项，其释放由 HMR-safety 测试证明，无独立可分歧的运行时观察（rc.1 invariant 规则：空 installer 无效）。
 
 - **宿主半边**（`src/index.ts`）：空 `apply`——纯客户端插件。
 - **浏览器半边**（`src/client/index.ts`）：注册 `conversation.composer.dock` list slot（id `dsh-spur`，order 50）。dock 是编辑器卡片下方的条带；辫子本身是 `position: fixed` 的 SVG 叠层，通过 `createPortal` 挂载到 `document.body`。
@@ -32,7 +32,7 @@
 
 ### Slot 选择
 
-`conversation.composer.dock`（list，session 作用域）——编辑器卡片下方的条带，由 `ui-conversation` 拥有。session 作用域意味着辫子仅在 session 活跃时渲染（hero 模式自然隐藏）。dock 条目从框架接收 `InputZone`（owner）+ `SessionStandardProps`（`useInput`、`inputActions`）。
+`conversation.composer.dock`（list，session 作用域）——编辑器卡片下方的条带，由 `ui-conversation` 拥有。session 作用域意味着辫子仅在 session 活跃时渲染（hero 模式自然隐藏）。rc.1 起 dock 条目无 owner（`InputZone` owner props 仅保留在 `conversation.input.dock`）；`useInput`、`inputActions` 通过 `SessionStandardProps` 到达组件。
 
 ### 消息发送
 
@@ -51,7 +51,7 @@ inputActions.submit()
 pnpm install          # 安装开发依赖
 pnpm run typecheck    # tsc --noEmit（通过 ../dsh 解析 DSH 源码）
 pnpm test             # vitest run（物理引擎单元测试）
-pnpm run build        # tsc + tsdown → lib/index.js, lib/invariant.js, lib/client.js
+pnpm run build        # tsc + tsdown → lib/index.js, lib/client.js
 ```
 
 ### 基于 DSH checkout 类型检查
